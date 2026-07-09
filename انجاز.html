@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي إنجاز التاريخ 🔥</title>
+    <style>
+        :root {
+            --bg-color: #121214;
+            --card-bg: #1a1a1e;
+            --text-color: #e2e8f0;
+            --primary: #3b82f6;
+            --success: #22c55e;
+            --warning: #eab308;
+            --border: #2d2d34;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        /* شريط التقدم */
+        .progress-container {
+            background-color: #2d2d34;
+            border-radius: 10px;
+            height: 25px;
+            width: 100%;
+            margin-bottom: 30px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3);
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #3b82f6, #22c55e);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* لوحة التحكم والترحيل */
+        .dashboard {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+
+        .postponed-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .postponed-badge {
+            background-color: #78350f;
+            color: #fef3c7;
+            border: 1px solid var(--warning);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* شبكة الأيام */
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .day-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .day-title {
+            font-size: 18px;
+            font-weight: bold;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            color: #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .day-date {
+            font-size: 12px;
+            color: #94a3b8;
+            align-self: center;
+        }
+
+        .lessons-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .lesson-item {
+            background-color: #212126;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .lesson-name {
+            font-size: 14px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        button {
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+
+        .btn-done {
+            background-color: #14532d;
+            color: #bbf7d0;
+        }
+        .btn-done:hover { background-color: #166534; }
+
+        .btn-delay {
+            background-color: #713f12;
+            color: #fef3c7;
+        }
+        .btn-delay:hover { background-color: #854d0e; }
+
+        /* حالات الدروس */
+        .status-done {
+            border-color: var(--success);
+            background-color: rgba(34, 197, 94, 0.1);
+        }
+        .status-done .lesson-name {
+            text-decoration: line-through;
+            color: #86efac;
+        }
+
+        .status-delay {
+            border-color: var(--warning);
+            background-color: rgba(234, 179, 8, 0.1);
+        }
+        .status-delay .lesson-name {
+            color: #fde047;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>تحدي الـ 42 درساً - مادة التاريخ 📚</h1>
+        <p>6 دروس يومياً.. نحو التميز وتقفيل المادة الكلية!</p>
+    </header>
+
+    <!-- شريط الإنجاز الكلي -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+        <div class="progress-text" id="progressText">نسبة الإنجاز: 0% (0 / 42 درس)</div>
+    </div>
+
+    <!-- لوحة الترحيل -->
+    <div class="dashboard">
+        <strong>⚠️ الدروس المُرحّلة (تحتاج خطة عاجلة لإنهائها):</strong>
+        <div class="postponed-list" id="postponedList">
+            <!-- سيتم توليدها ديناميكياً -->
+        </div>
+    </div>
+
+    <!-- أيام التحدي -->
+    <div class="days-grid" id="daysGrid">
+        <!-- سيتم توليد الأيام بالـ JavaScript -->
+    </div>
+</div>
+
+<script>
+    // البيانات الأساسية لـ 7 أيام وكل يوم 6 دروس
+    const daysData = [
+        { name: "الخميس", date: "9 تموز", start: 1 },
+        { name: "الجمعة", date: "10 تموز", start: 7 },
+        { name: "السبت", date: "11 تموز", start: 13 },
+        { name: "الأحد", date: "12 تموز", start: 19 },
+        { name: "الإثنين", date: "13 تموز", start: 25 },
+        { name: "الثلاثاء", date: "14 تموز", start: 31 },
+        { name: "الأربعاء", date: "15 تموز", start: 37 }
+    ];
+
+    // استعادة البيانات المخزنة أو إنشاء بيانات جديدة
+    let savedStatus = JSON.parse(localStorage.getItem('history_challenge_progress')) || {};
+
+    const daysGrid = document.getElementById('daysGrid');
+    const postponedList = document.getElementById('postponedList');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+
+    function renderChallenge() {
+        daysGrid.innerHTML = '';
+        let totalDone = 0;
+        let postponedLessons = [];
+
+        daysData.forEach((day, dayIndex) => {
+            const card = document.createElement('div');
+            card.className = 'day-card';
+
+            let lessonsHTML = '';
+            for(let i = 0; i < 6; i++) {
+                let lessonNum = day.start + i;
+                let statusClass = '';
+                let currentStatus = savedStatus[lessonNum] || 'none';
+
+                if(currentStatus === 'done') {
+                    statusClass = 'status-done';
+                    totalDone++;
+                } else if(currentStatus === 'delay') {
+                    statusClass = 'status-delay';
+                    postponedLessons.push(`درس ${lessonNum} (${day.name})`);
+                }
+
+                lessonsHTML += `
+                    <div class="lesson-item ${statusClass}">
+                        <div class="lesson-name">📖 درس رقم ${lessonNum}</div>
+                        <div class="actions">
+                            <button class="btn-done" onclick="updateStatus(${lessonNum}, 'done')">الحمد لله</button>
+                            <button class="btn-delay" onclick="updateStatus(${lessonNum}, 'delay')">🔀 ترحيل</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            card.innerHTML = `
+                <div class="day-title">
+                    <span>${day.name}</span>
+                    <span class="day-date">${day.date}</span>
+                </div>
+                <div class="lessons-list">
+                    ${lessonsHTML}
+                </div>
+            `;
+            daysGrid.appendChild(card);
+        });
+
+        // تحديث شريط التقدم
+        let percent = Math.round((totalDone / 42) * 100);
+        progressBar.style.width = percent + '%';
+        progressText.innerText = `نسبة الإنجاز: ${percent}% (${totalDone} / 42 درس)`;
+
+        // تحديث قائمة الترحيل
+        postponedList.innerHTML = '';
+        if(postponedLessons.length === 0) {
+            postponedList.innerHTML = '<span style="color: #94a3b8; font-size: 14px;">لا يوجد دروس مرحلة، وضعك ممتاز! 🚀</span>';
+        } else {
+            postponedLessons.forEach(item => {
+                const badge = document.createElement('span');
+                badge.className = 'postponed-badge';
+                badge.innerText = item;
+                postponedList.appendChild(badge);
+            });
+        }
+    }
+
+    window.updateStatus = function(lessonNum, status) {
+        // إذا ضغط على نفس الحالة مرة أخرى، يتم إلغاؤها ليعود الدرس للوضع العادي
+        if(savedStatus[lessonNum] === status) {
+            savedStatus[lessonNum] = 'none';
+        } else {
+            savedStatus[lessonNum] = status;
+        }
+        localStorage.setItem('history_challenge_progress', JSON.stringify(savedStatus));
+        renderChallenge();
+    }
+
+    // التشغيل الأول للموقع
+    renderChallenge();
+</script>
+
+</body>
+</html>
